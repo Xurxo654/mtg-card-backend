@@ -1,5 +1,6 @@
 package gregortheland.mtgcardbackend.card
 
+import gregortheland.mtgcardbackend.exceptions.CardNotFoundException
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 
@@ -13,11 +14,31 @@ class CardService( private val cardRepository: CardRepository) {
             return false
         }
         logger.info("Creating card: {}", request)
-        cardRepository.save(Card(0, request.scryfallId, request.name, request.manaCost, request.cmc, request.colors, request.type, request.oracleText, request.power, request.toughness, request.keywords, request.frontImageUrl, request.backImageUrl))
-        logger.info("Card created: {}", request)
+        val card = cardRepository.save(Card(
+            scryfallId = request.scryfallId,
+            name = request.name,
+            manaCost = request.manaCost,
+            cmc = request.cmc,
+            colors = request.colors,
+            typeLine = request.type,
+            oracleText = request.oracleText,
+            power = request.power,
+            toughness = request.toughness,
+            keywords = request.keywords,
+            frontImageUrl = request.frontImageUrl,
+            backImageUrl = request.backImageUrl)
+        )
+        logger.info("Card created: {}", card)
         return true
     }
 
-    fun getAllCards() = cardRepository.findAll()
+    fun getAllCards() = cardRepository.findAll().map { it.toStub() }
 
+    fun getCardById(id: Long): CardDto = cardRepository.findById(id).get().toDto()
+
+    fun setCardReviewStatus(id: Long, reviewStatus: ReviewStatus): CardDto {
+        val card = cardRepository.findById(id).orElseThrow{ CardNotFoundException("Card with id $id not found.") }
+        card.status = reviewStatus
+        return cardRepository.save(card).toDto()
+    }
 }

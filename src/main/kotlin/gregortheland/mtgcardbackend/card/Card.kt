@@ -4,7 +4,10 @@ import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
+import jakarta.persistence.SequenceGenerator
 import jakarta.persistence.Table
 import org.hibernate.annotations.CreationTimestamp
 import org.hibernate.annotations.UpdateTimestamp
@@ -14,8 +17,10 @@ import java.time.OffsetDateTime
 @Table(name = "cards")
 class Card(
     @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "card_seq")
+    @SequenceGenerator(name = "card_seq", sequenceName = "card_id_seq", allocationSize = 50000)
     @Column(name = "id")
-    var id: Long,
+    var id: Long? = null,
     @Column(name = "scryfall_id")
     var scryfallId: String,
     @Column(name = "name")
@@ -28,7 +33,7 @@ class Card(
     var colors: String,
     @Column(name = "type_line")
     var typeLine: String,
-    @Column(name = "oracle_text")
+    @Column(name = "oracle_text", columnDefinition = "TEXT")
     var oracleText: String,
     @Column(name = "power")
     var power: String,
@@ -51,7 +56,9 @@ class Card(
     var status: ReviewStatus = ReviewStatus.UNREVIEWED,
 
 ) {
+    fun toStub() = CardStub(id!!, scryfallId, name, frontImageUrl)
 
+    fun toDto() = CardDto(id!!, scryfallId, name, status, frontImageUrl, backImageUrl, status)
 }
 
 enum class ReviewStatus {
